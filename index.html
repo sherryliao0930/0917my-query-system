@@ -22,11 +22,11 @@
         }
     </style>
 </head>
-<body class="bg-gradient-to-br from-orange-100 via-rose-100 to-sky-200 flex items-center justify-center min-h-screen p-4" data-theme="student">
+<body class="bg-orange-50 flex items-center justify-center min-h-screen p-4" data-theme="student">
 
     <div id="app" class="w-full max-w-lg mx-auto">
         <!-- 家長查詢介面 -->
-        <div id="student-view" class="main-card bg-white/70 backdrop-blur-sm p-6 md:p-8 rounded-2xl shadow-xl relative pb-10">
+        <div id="student-view" class="main-card bg-white p-6 md:p-8 rounded-2xl shadow-xl relative pb-10">
             <div id="query-section">
                 <h1 class="text-2xl font-bold text-center text-orange-800 mb-2">互動式自主查詢系統</h1>
                 <p class="text-center text-stone-500 text-sm mb-6">✨ 每一個人都是閃亮的星子，不會因為座標偏遠而放棄發光！ ✨</p>
@@ -64,10 +64,16 @@
                 </div>
                 <div id="result-content" class="mt-4"></div>
             </div>
+             <!-- Teacher login trigger -->
+            <div class="absolute bottom-2 right-4">
+                 <button id="teacher-login-trigger" class="text-xs text-stone-400 hover:text-stone-600 transition-colors focus:outline-none">
+                    教師入口
+                 </button>
+            </div>
         </div>
 
         <!-- 老師登入介面 -->
-        <div id="teacher-login-view" class="hidden main-card bg-white/70 backdrop-blur-sm p-6 md:p-8 rounded-2xl shadow-xl">
+        <div id="teacher-login-view" class="hidden main-card bg-white p-6 md:p-8 rounded-2xl shadow-xl">
             <h1 class="text-2xl font-bold text-center text-amber-800 mb-6">老師管理登入</h1>
             <div class="space-y-4">
                 <div>
@@ -80,7 +86,7 @@
         </div>
         
         <!-- 老師管理後台 -->
-        <div id="teacher-admin-view" class="hidden main-card bg-white/70 backdrop-blur-sm p-6 md:p-8 rounded-2xl shadow-xl w-full max-w-4xl mx-auto">
+        <div id="teacher-admin-view" class="hidden main-card bg-white p-6 md:p-8 rounded-2xl shadow-xl w-full max-w-4xl mx-auto">
              <div class="flex justify-between items-center mb-6 border-b pb-2">
                 <h1 class="text-2xl font-bold text-amber-800">資料管理後台</h1>
                 <div>
@@ -133,7 +139,8 @@
         const studentView = document.getElementById('student-view');
         const teacherLoginView = document.getElementById('teacher-login-view');
         const teacherAdminView = document.getElementById('teacher-admin-view');
-        
+        const teacherLoginTrigger = document.getElementById('teacher-login-trigger');
+
         const studentCodeInput = document.getElementById('student-code');
         const queryBtn = document.getElementById('query-btn');
         const queryBtnText = document.getElementById('query-btn-text');
@@ -566,11 +573,6 @@
                 teacherPassword = savedPassword;
             }
 
-            if (window.location.hash === '#admin') {
-                showView('login');
-                return;
-            }
-
             if (sessionStorage.getItem('teacher-logged-in') === 'true') {
                 showView('admin');
                 displayAdminData();
@@ -588,18 +590,9 @@
             }
 
             // Event Listeners
-            if (document.getElementById('teacher-login-trigger')) {
-                document.getElementById('teacher-login-trigger').addEventListener('click', () => showView('login'));
-            }
-            
-            backToStudentViewBtn.addEventListener('click', () => {
-                window.location.hash = '';
-                showView('student');
-            });
-            backToMainBtn.addEventListener('click', () => {
-                 window.location.hash = '';
-                 showView('student');
-            });
+            teacherLoginTrigger.addEventListener('click', () => showView('login'));
+            backToStudentViewBtn.addEventListener('click', () => showView('student'));
+            backToMainBtn.addEventListener('click', () => showView('student'));
 
             queryBtn.addEventListener('click', handleQuery);
             refreshStudentBtn.addEventListener('click', handleRefresh);
@@ -614,7 +607,6 @@
 
             logoutBtn.addEventListener('click', () => {
                 sessionStorage.removeItem('teacher-logged-in');
-                window.location.hash = '';
                 showView('student');
             });
             
